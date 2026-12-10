@@ -833,6 +833,33 @@ kbd{font-family:inherit;font-size:11px;padding:1px 6px;border-radius:5px;border:
   .card{break-inside:avoid}
   .tbl th{background:#eee;color:#111}
 }
+
+/* ===== 異動評価 ===== */
+.mvb{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.mvb .mvs{letter-spacing:-1px}
+.mvb.mv3{color:#1b1400;background:linear-gradient(135deg,#ffe9a3,#f5c451 55%,#ffb86b);box-shadow:0 0 14px rgba(245,196,81,.55)}
+.mvb.mv2{color:#38d996;background:rgba(56,217,150,.14);border-color:rgba(56,217,150,.35)}
+.mvb.mv1{color:#9fb6e8;background:rgba(106,168,255,.10)}
+.mv-list{display:flex;flex-direction:column;gap:10px}
+.mv{display:flex;gap:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.mv-when{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--line);padding-right:10px}
+.mv-when b{font-size:16px;color:var(--gold2)}
+.mv-when span{font-size:11px;color:var(--sub)}
+.mv-body{flex:1;min-width:0}
+.mv-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mv-title{font-weight:800}
+.mv-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mv-plain{color:var(--sub);font-size:12px;margin-top:4px}
+.mv-praise{margin-top:6px;font-weight:800}
+.mv-why{margin:4px 0 0 18px;padding:0;color:var(--sub);font-size:12.5px}
+.mv.mv2.hi{background:linear-gradient(90deg,rgba(56,217,150,.10),rgba(255,255,255,.02));border-color:rgba(56,217,150,.35)}
+.mv.mv2.hi .mv-praise{color:#7ef0bd}
+.mv.mv3.hi{background:linear-gradient(90deg,rgba(245,196,81,.18),rgba(255,107,154,.06) 70%,rgba(255,255,255,.02));border-color:rgba(245,196,81,.6);box-shadow:0 0 24px rgba(245,196,81,.15)}
+.mv.mv3.hi .mv-praise{color:#ffd76e;font-size:15px}
+.mv.mv0 .mv-title,.mv.mv1 .mv-title{font-weight:600;color:#d5dbef}
+.mv-headline{font-size:18px;font-weight:900;line-height:1.5}
+.ins.gold .dot{background:#f5c451;box-shadow:0 0 12px #f5c451}
+@media print{.mv,.mv.hi{background:#fff !important;border-color:#ccc !important;box-shadow:none !important}.mv-praise,.mv-headline{color:#111 !important}.mvb.mv3{box-shadow:none}}
 '''
 
 APP_JS = r''''use strict';
@@ -870,7 +897,7 @@ APP_JS = r''''use strict';
   };
   // 経験系マイルストーン（実例からの推定）
   const EXP_BENCH = {
-    kyoku: { ippan: [6, 8, 10, 13], senka: [5, 6, 8, 11] },
+    kyoku: { ippan: [7, 8, 10, 13], senka: [5, 6, 8, 11] }, // 局（センター除く）在籍率 普78@8年目30%・普77@9年目37%・普75@11年目38%
     kanri: { ippan: [9, 12, 16, 20], senka: [7, 9, 13, 17] },
   };
   const PACES = [
@@ -909,16 +936,23 @@ APP_JS = r''''use strict';
     { v: 'hojin', label: '法人課税', sys: 'hojin' },
     { v: 'choshu', label: '徴収・管理運営', sys: 'choshu' },
     { v: 'somu', label: '総務（署）' },
-    { v: 'tokkan', label: '特官付（総特・産特・個特等）' },
+    { v: 'tokkan', label: '総特（総合特官付）' },
+    { v: 'tokkan2', label: '特官付（産特・個特・法特・開特等）' },
     { v: 'shinri', label: '審理・評価・国際' },
     { v: 'k_shiryo', label: '局 資料調査課', kyoku: true, expert: true },
-    { v: 'k_kazei', label: '局 課税部（資産・個人・法人課税課等）', kyoku: true, expert: true },
-    { v: 'k_chosa', label: '局 調査査察部', kyoku: true, expert: true },
-    { v: 'k_choshu', label: '局 徴収部', kyoku: true, expert: true },
-    { v: 'k_kanri', label: '局 総務部（人事・総務・企画）', kyoku: true, kanri: true },
+    { v: 'k_shisan', label: '局 資産課税課・資産評価官', kyoku: true, expert: true, sys: 'shisan' },
+    { v: 'k_kazei', label: '局 課税部（個人・法人課税課・課税総括等）', kyoku: true, expert: true },
+    { v: 'k_chosa', label: '局 調査部（大規模法人・国際）', kyoku: true, expert: true },
+    { v: 'k_satsu', label: '局 査察部', kyoku: true, expert: true },
+    { v: 'k_choshu', label: '局 徴収部（特別整理・徴収課等）', kyoku: true, expert: true },
+    { v: 'k_shinri', label: '局 審理課・訟務・国際', kyoku: true, expert: true },
+    { v: 'k_jinji', label: '局 人事課（人事第一・第二）', kyoku: true, kanri: true },
+    { v: 'k_kanri', label: '局 総務部（総務・企画・会計等）', kyoku: true, kanri: true },
+    { v: 'k_kansatsu', label: '局 監察官・監督評価官', kyoku: true },
     { v: 'center', label: '局 業務センター' },
-    { v: 'k_other', label: '局 その他（広報・相談・監察等）', kyoku: true },
-    { v: 'kensyu', label: '研修（税大）' },
+    { v: 'k_other', label: '局 その他（広報・相談・厚生等）', kyoku: true },
+    { v: 'chosei', label: '庁・審判所・税大・出向先の部署' },
+    { v: 'kensyu', label: '研修（税大 本科等の受講）' },
     { v: 'other', label: 'その他' },
   ];
   const ROLES = [
@@ -1051,8 +1085,10 @@ APP_JS = r''''use strict';
   const TABS = [
     { k: 'dash', label: 'ダッシュボード' },
     { k: 'edit', label: '職歴入力' },
-    { k: 'mile', label: 'マイルストーン判定' },
-    { k: 'chart', label: 'キャリアチャート' },
+    { k: 'future', label: '将来予測' },
+    { k: 'moves', label: '異動評価' },
+    { k: 'mile', label: 'マイルストーン' },
+    { k: 'chart', label: 'チャート' },
     { k: 'route', label: '出世ルート' },
     { k: 'bench', label: '基準データ' },
   ];
@@ -1108,7 +1144,7 @@ APP_JS = r''''use strict';
       return {
         ...r, nenji: nen(r.year), stage: role.stage, roleLabel: role.label, deptLabel: dept.label,
         isKyoku,
-        isKanri: r.org === 'cho' || r.dept === 'k_kanri',
+        isKanri: r.org === 'cho' || r.org === 'shukko' || !!dept.kanri,
         isOutside: ['cho', 'takyoku', 'shukko'].includes(r.org),
         isExpert: !!dept.expert && isKyoku,
         isSomu: r.org === 'sho' && r.dept === 'somu',
@@ -1241,6 +1277,189 @@ APP_JS = r''''use strict';
     if (st >= exp[2]) return '標準ペースの位置';
     if (st >= exp[3]) return '遅めペースの位置';
     return '遅めペースより後ろ';
+  }
+
+
+  /* =====================================================================
+   * 異動評価：他の職員と比べて「凄い」異動だけを称賛し、それ以外は淡々と記録する
+   *  tier 3 = 特筆（同期でも一握り） / 2 = 好異動（評価されている配置） / 1 = 着実 / 0 = 通常
+   *  目安年次は普通科基準。専科は3年前倒しで判定（到達年数の差に合わせる）。
+   * ===================================================================== */
+  const TIERS = [
+    { t: 0, label: '通常', star: '', cls: 'mv0' },
+    { t: 1, label: '着実', star: '★', cls: 'mv1' },
+    { t: 2, label: '好異動', star: '★★', cls: 'mv2' },
+    { t: 3, label: '特筆', star: '★★★', cls: 'mv3' },
+  ];
+  // 配置先の評価基準（e = その年次以内なら特筆 / g = その年次以内なら好異動 / 以降 base）
+  // 人事DB（H19〜R8）で実測した仙台局の実例。share は同期内の割合（cohort 実測）
+  const DEST_RULES = {
+    shukko: { name: '財務省・他省庁への出向', e: 99, g: 99, base: 3, why: '出向は局・庁の推薦で決まる選抜人事',
+      stats: { desc: '普70（仙台局32名）は9年目で財務省主税局・主計局へ計2名（6%）が出向。2人とも5年目は普通の署配属（福島署 管運、釜石署 個人）で、出向後は主税局係長・国税庁参事官へ' } },
+    cho: { name: '国税庁', e: 10, g: 99, base: 2, why: '国税庁勤務は各局から選ばれた職員のみ。早い年次ほど将来の幹部候補として扱われる',
+      stats: { desc: '普70（仙台局32名）は9年目で国税庁1名・出向2名（計10%）が既に本庁・本省側にいて、16年目でも国税庁2名・出向1名。普75は11年目で0名。選ばれるのは9年目前後' } },
+    k_jinji: { name: '局 人事課', e: 13, g: 99, base: 2, why: '人事課は局の人事を担う中枢で、各期の上位層から選ばれる。統括・課長補佐・署長への近道',
+      stats: { n: 14, min: 10, med: 11, max: 16, what: '仙台局 人事課に係員・主任で入った実例', note: '係長での着任は19〜21年目',
+        desc: '普75（仙台局37名）は11年目時点で4名（11%）が人事課主任' } },
+    k_kanri: { name: '局 総務部（総務・企画・会計等）', e: 0, g: 9, base: 1, why: '局の管理部門は調査実績とは別軸の選抜',
+      stats: { desc: '普77（仙台局68名）は9年目時点で総務部（総務・会計・厚生・営繕・システム）に8名（13%）、普75は11年目で総務課・システム2名。人事課以外の総務部は珍しくない' } },
+    takyoku: { name: '他局（広域人事）', e: 0, g: 99, base: 2, why: '他局勤務は局の推薦による広域交流',
+      stats: { desc: '普73（仙台局9名）は13年目で東京局 情報システムに1名、普70（32名）は16年目で熊本局に1名。同期の3〜10%程度で、情報システム・厚生など管理系の枠が多い' } },
+    shinpan: { name: '国税不服審判所', e: 0, g: 99, base: 2, why: '審判所は法令解釈と事務の両面で選ばれる配置',
+      stats: { desc: '仙台審判所の若手枠は管理課に毎年0〜1名で、R5〜R8は普76・普77・普79がいずれも7年目で着任（同期の1〜2%）。管理係長は14〜18年目、審査官は20年目以降のベテラン' } },
+    zeidai: { name: '税務大学校（教育官・研修所）', e: 14, g: 99, base: 2, why: '教育官・研修所勤務は指名制。専門知識と人物の両面で評価されている',
+      stats: { desc: '普77（仙台局68名）は9年目時点で税大仙台研修所が1名（1%）' } },
+    k_shiryo: { name: '局 資料調査課', e: 9, g: 11, base: 1, why: '料調は資産・個人系統の調査の最高峰。若手で呼ばれるのは調査能力が抜けている証拠',
+      stats: { min: 9, med: 11, desc: '仙台局 料調の実査官はR6〜R8の最年少が普通科9年目。普77（68名）は9年目時点で課税一部・二部の料調に計2名（3%）、普75（37名）は11年目で1名（3%）' } },
+    k_satsu: { name: '局 査察部', e: 9, g: 11, base: 1, why: '査察は選抜色が強い部署。若手での配置は調査能力の評価が高い',
+      stats: { desc: '普77（仙台局68名）は9年目時点で査察3名（4%）、普75は11年目で1名（3%）' } },
+    k_chosa: { name: '局 調査部', e: 9, g: 11, base: 1, why: '大規模法人・国際の調査部門。若手での配置は法人系統の選抜',
+      stats: { desc: '普75（仙台局37名）は11年目時点で調査部が2名（5%）' } },
+    k_shisan: { name: '局 資産課税課・資産評価官', e: 0, g: 10, base: 1, why: '資産系統の主管課。若手での配置は企画・指導側の人材として見られている',
+      stats: { desc: '普77の資産系統（仙台局3名）は9年目で2名が資産課税課の実査官、普78の資産系統（8名）は8年目で資産評価官1名（13%）。資産系統では9年目前後の主管課入りは標準的なルート' } },
+    k_kazei: { name: '局 課税部の主管課', e: 9, g: 13, base: 1, why: '主管課は系統の企画・指導を担う。若手で入るのは将来の局幹部候補',
+      stats: { desc: '普75（仙台局37名）は11年目時点で課税総括の実査官が1名（3%）、普70は16年目で局の実査官6名（19%）' } },
+    k_shinri: { name: '局 審理課・訟務', e: 9, g: 13, base: 1, why: '審理・訟務は法令解釈の要。若手での配置は理論面の評価が高い',
+      stats: { n: 17, min: 8, med: 15, max: 20, what: '仙台局 審理課の実査官に着任した実例（H24〜R8）', note: '専科は普通科換算',
+        desc: '最年少はR8の普78（8年目）、次いで普70（9年目・のち訟務）' } },
+    k_choshu: { name: '局 徴収部', e: 8, g: 11, base: 1, why: '特別整理・徴収課は徴収系統の選抜部署',
+      stats: { desc: '普75（仙台局37名）は11年目時点で徴収部が3名（8%）' } },
+    k_kansatsu: { name: '局 監察・監督評価', e: 0, g: 0, base: 1, why: '' },
+    k_other: { name: '局 その他の課', e: 0, g: 0, base: 1, why: '' },
+    tokkan: { name: '署 総特（総合特官付）', e: 6, g: 11, base: 1, why: '総特は署の大口・困難事案を扱う精鋭部署。上席・調整官のベテランが中心で、若手の席は署に1〜2しかない',
+      stats: { n: 13, min: 6, med: 11, max: 17, what: '仙台局の総特（仙台中・盛岡・青森・山形署）に調査官以下で入った実例', note: '専科は普通科換算（+3年）',
+        desc: '普77（仙台局68名）は9年目時点で総特が1名（1%）。ただし普70で9年目に総特だった1名は16年目も署の調査官で、総特に入った後の次の異動（局・料調）が本当の勝負' } },
+    somu: { name: '署 総務課', e: 0, g: 0, base: 1, why: '',
+      stats: { desc: '普70は5年目で16%、9年目で33%が署総務を経験（普79資産は7年目で4名中2名）。珍しくはないが、普70で5年目に署総務だった5名のうち3名がのちに局（人事課主任・実査官）へ上がっており、管理系への入口にはなっている' } },
+    tokkan2: { name: '署 特官付（産特・個特・法特等）', e: 0, g: 0, base: 1, why: '',
+      stats: { desc: '普70は5年目で4名（13%）が個特・法特・産特に在籍。その後局へ上がったのは1名で、総特ほどの選抜色はない' } },
+    center: { name: '局 業務センター', e: 0, g: 0, base: 0, why: '',
+      stats: { desc: '普77（仙台局68名）は9年目で13名（19%）、普75（37名）は11年目で10名（27%）がセンター。最も多い配置の一つ' } },
+  };
+  // 実際の異動の追跡（普70・仙台局32名を H27=5年目 → R1=9年目 → R8=16年目で追跡）
+  const TRACKING = [
+    ['5年目に局（消費税・料調）', '2名', '→ 9年目は署の調査官 → 16年目に署統括（最速）・料調主査', '最も強いサイン'],
+    ['5年目は普通の署配属 → 9年目に国税庁・財務省', '3名', '→ 16年目も国税庁（会計課・参事官）・主税局係長', '本庁・本省組は9年目前後で選ばれ、それ以前の配置からは予測できない'],
+    ['5年目に署総務', '5名', '→ 16年目に人事課主任1・局実査官2・センター1・署調査官1', '管理系への入口'],
+    ['5年目に個特・法特・産特', '4名', '→ 16年目は局実査官1・署調査官3', '選抜色は弱い'],
+    ['9年目に署総務主任', '10名（33%）', '→ 16年目に局実査官4・人事課主任1・署調査官3・係長1', '9年目の署総務は普通のローテーション'],
+    ['9年目に仙台中署 総特 調査官', '1名', '→ 16年目は署調査官', '9年目での総特は出世を約束しない'],
+    ['9年目に局（調査部・徴収部・総務部）', '5名', '→ 16年目は局実査官3・署調査官1・他局1', '局と署を行き来'],
+  ];
+  // 同期の配置分布（実測・仙台局）
+  const COHORT_SNAPSHOTS = [
+    { label: '普73（H26配属）R8＝13年目', total: 9, rows: [['業務センター', 2], ['署の調査官', 2], ['局 人事課 主任', 1], ['局 会計課 主任', 1], ['局 徴収部', 1], ['署 総務係長', 1], ['東京局（情報システム）', 1]] },
+    { label: '普70（H23配属）R8＝16年目', total: 32, rows: [['署の調査官・徴収官', 12], ['局の実査官（課税総括・訟務・消費税・徴収管理）', 6], ['業務センター', 3], ['国税庁', 2], ['財務省 出向', 1], ['局 人事課 主任', 1], ['局 資料調査課 主査', 1], ['署 統括（最速クラス）', 1], ['署 総務係長', 1], ['その他・不明', 4]] },
+    { label: '仙台審判所・局審理課の若手（H24〜R8）', total: 0, rows: [], note: '審判所 管理課：普76・普77・普79がいずれも7年目で着任（毎年0〜1名）。審理課 実査官：17例・8〜20年目（中央15）' },
+    { label: '普78（R1配属）R8＝8年目', total: 64, rows: [['署の調査官・徴収官', 13], ['業務センター', 12], ['署 総務（主任・事務官）', 9], ['局 総務部（総務・会計・厚生）', 6], ['局 課税部の実査官（課税総括・個人・法人・消費税・評価）', 6], ['局 調査部', 2], ['局 徴収部', 2], ['局 審理課', 1], ['局 資料調査課（法人）', 1], ['局 査察', 1], ['署の事務官（調査部門）', 8], ['その他・不明', 3]] },
+    { label: '普77（H30配属）R8＝9年目', total: 68, rows: [['署の調査官・徴収官', 22], ['業務センター', 13], ['局 総務部（総務・会計・厚生・営繕・システム）', 8], ['局 査察', 3], ['局 徴収部', 3], ['局 資産課税課 実査官', 2], ['局 個人課税課 実査官', 2], ['局 資料調査課（課税一部・二部）', 2], ['局 調査部・消費税・酒税', 3], ['署 総務 主任', 2], ['署 総特 調査官', 1], ['税大 仙台研修所', 1], ['その他・不明', 6]] },
+    { label: '普75（H28配属）R8＝11年目', total: 37, rows: [['署の調査官・徴収官', 10], ['業務センター', 10], ['局 人事課 主任', 4], ['局 徴収部', 3], ['署 総務係長', 3], ['局 調査部', 2], ['局 総務課・システム 主任', 2], ['局 課税総括 実査官', 1], ['局 資料調査課（法人）', 1], ['局 査察', 1]] },
+    { label: '普79 資産（R2配属）R8＝7年目', total: 4, rows: [['署 総務', 2], ['業務センター', 1], ['署 資産（産2）', 1]] },
+  ];
+  function moveTiming(n, tk) { return tk === 'ippan' ? n : n + 3; } // 専科は普通科換算で3年遅い扱い（＝基準を3年前倒し）
+
+  function evalMoves(A) {
+    const out = [];
+    if (!A.base) return out;
+    const tk = A.tk;
+    let prev = null, maxStage = 0, kyokuSeen = false, kanriSeen = false;
+    for (const r of A.pastRows) {
+      const changed = !prev || prev.org !== r.org || (prev.place || '') !== (r.place || '') || prev.dept !== r.dept || (prev.deptText || '') !== (r.deptText || '') || prev.role !== r.role;
+      const n = r.nenji;
+      const nn = moveTiming(n, tk);
+      const cands = [];
+      // 1) 昇任の早さ
+      if (r.stage > maxStage) {
+        for (let st = maxStage + 1; st <= r.stage; st++) {
+          const b = A.B[st];
+          if (n <= b[0] && b[0] < b[2]) cands.push({ tier: 3, kind: '昇任', head: STAGES[st].label + 'に' + n + '年目で昇任', msg: '最速組と同じタイミング。同期の上位数%しかいない早さだ' });
+          else if (n < b[2] && n <= b[1]) cands.push({ tier: 2, kind: '昇任', head: STAGES[st].label + 'に' + n + '年目で昇任', msg: '同期の中央値（' + b[2] + '年目）より早い。上位25%の昇任ペース' });
+          else cands.push({ tier: n <= b[2] ? 1 : 0, kind: '昇任', head: STAGES[st].label + 'に昇任', msg: n <= b[2] ? '標準どおりのタイミング' : '' });
+        }
+        maxStage = r.stage;
+      }
+      // 2) 配置先の希少性
+      if (changed) {
+        let key = null;
+        if (r.org === 'shukko') key = 'shukko';
+        else if (r.org === 'cho') key = 'cho';
+        else if (r.org === 'shinpan') key = 'shinpan';
+        else if (r.org === 'zeidai' && r.dept !== 'kensyu') key = 'zeidai';
+        else if (r.org === 'takyoku') key = DEST_RULES[r.dept] && r.dept.startsWith('k_') ? r.dept : 'takyoku';
+        else if (DEST_RULES[r.dept]) key = r.dept;
+        const sameDest = prev && prev.org === r.org && prev.dept === r.dept && (prev.place || '') === (r.place || '');
+        if (key && !sameDest) {
+          const R = DEST_RULES[key];
+          let tier = R.base;
+          if (R.e && nn <= R.e) tier = 3; else if (R.g && nn <= R.g) tier = Math.max(tier, 2);
+          if (key === 'somu' && r.stage > 1) tier = 0; // 役付の署総務は通常ローテーション
+          if (key === 'tokkan' && r.stage >= 2) tier = 1; // 上席以上での特官付は通常の配置
+          let msg = tier >= 2 ? R.why : '';
+          if (R.stats && tier >= 2 && !R.stats.n) msg = R.stats.desc + '。' + R.why;
+          if (R.stats && R.stats.n && tier >= 2) {
+            const S = R.stats, lab = tk === 'ippan' ? n + '年目' : n + '年目（普通科換算' + nn + '年目）';
+            let cmp;
+            if (nn < S.min) cmp = '実例の最速（' + S.min + '年目）より' + (S.min - nn) + '年早い。過去20年で前例のない早さ';
+            else if (nn === S.min) cmp = '実例の最速（' + S.min + '年目）に並ぶ';
+            else cmp = '実例の中央（' + S.med + '年目）より早い';
+            msg = S.what + 'は' + S.n + '例、' + S.min + '〜' + S.max + '年目（中央' + S.med + '年目）。' + lab + 'は' + cmp + '。' + (S.desc ? S.desc + '。' : '') + R.why;
+          }
+          cands.push({ tier, kind: '配置', head: R.name + 'へ', msg, record: R.stats && nn < R.stats.min });
+        }
+        // 3) 局への初配属の早さ
+        if (r.isKyoku && !kyokuSeen) {
+          const b = EXP_BENCH.kyoku[tk];
+          if (nn <= 5) cands.push({ tier: 3, kind: '局入り', head: n + '年目で局へ初配属', msg: '普70（仙台局32名）で5年目に局にいたのは2名（6%）だけで、その2名は16年目に署統括（最速）と料調主査になっている。最も強い出世のサイン' });
+          else if (n <= b[0]) cands.push({ tier: 3, kind: '局入り', head: n + '年目で局へ初配属', msg: '局入りの最速組（' + b[0] + '年目）と同じ。署の調査で結果を出して早々に引き上げられた形だ' });
+          else if (n < b[2]) cands.push({ tier: 2, kind: '局入り', head: n + '年目で局へ初配属', msg: '局入りの標準（' + b[2] + '年目前後）より早い' });
+          else cands.push({ tier: 1, kind: '局入り', head: '局へ初配属', msg: '' });
+        }
+        // 4) 局内で続けて登用（課をまたいだ局→局）
+        if (prev && prev.isKyoku && r.isKyoku && prev.dept !== r.dept && nn <= 14 && r.dept !== 'center') {
+          cands.push({ tier: 2, kind: '局内登用', head: '局内で別の課へ', msg: '署に戻さず局で続けて使われるのは、局が手放したくない人材という評価' });
+        }
+        // 5) 管理部門の初経験
+        if (r.isKanri && !kanriSeen) {
+          const b = EXP_BENCH.kanri[tk];
+          if (n <= b[1]) cands.push({ tier: 2, kind: '管理部門', head: n + '年目で管理部門を経験', msg: '管理部門経験の早い層（' + b[1] + '年目以内）。統括・補佐への昇任が早い人の共通項' });
+        }
+      }
+      if (r.isKyoku) kyokuSeen = true;
+      if (r.isKanri) kanriSeen = true;
+      if (!changed && !cands.length) { prev = r; continue; }
+      const best = cands.reduce((a, c) => (!a || c.tier > a.tier ? c : a), null);
+      const tier = best ? best.tier : 0;
+      const praises = cands.filter(c => c.tier >= 2 && c.msg);
+      out.push({
+        year: r.year, n, row: r, tier, T: TIERS[tier],
+        title: describeDest(r),
+        heads: cands.filter(c => c.tier >= 1).map(c => c.head),
+        praise: praises.length ? praiseLine(tier, praises) : '',
+        reasons: praises.map(c => c.msg),
+        first: !prev,
+      });
+      prev = r;
+    }
+    return out;
+  }
+  function describeDest(r) {
+    const org = ORG[r.org]?.label || '';
+    const place = r.place || (r.org === 'sho' ? '' : org);
+    return [place, r.deptText || (DEPT[r.dept]?.label || '').replace(/^局 /, ''), r.stage >= 0 ? STAGES[r.stage].short : ''].filter(Boolean).join(' ');
+  }
+  // 称賛の言い回し（同じ表現の繰り返しを避ける）
+  function praiseLine(tier, list) {
+    const top = list.filter(c => c.tier === tier).map(c => c.kind);
+    if (tier >= 3) {
+      if (list.some(c => c.record)) return 'これは凄い。過去20年の実例を塗り替える抜擢だ。';
+      if (top.includes('配置')) return 'これは凄い異動だ。同期でもこの配置を経験できる人は限られる。';
+      if (top.includes('昇任')) return '見事。この昇任の早さは同期の中でも際立っている。';
+      return 'これは凄い。局への引き上げが最速クラスだ。';
+    }
+    const kinds = top;
+    if (kinds.includes('昇任')) return '順調以上の昇任。きちんと評価されている。';
+    if (kinds.includes('局内登用')) return '局での仕事ぶりが認められた異動だ。';
+    return '良い異動だ。周りより一歩前に出ている。';
   }
 
   /* ---------- 気付き（ルールベース） ---------- */
@@ -1423,7 +1642,7 @@ APP_JS = r''''use strict';
     $('foot').textContent = '基準：人事DB（H19〜R8）を集計・年次換算した目安です。人事評価・定員・家庭事情は反映していません。データは このPC 内（' + (window.__dataDir || 'ローカル') + '）にだけ保存されます。';
     if (!state.cur) { main.appendChild(viewWelcome()); return; }
     const A = analyze(state.cur);
-    const views = { dash: viewDash, edit: viewEdit, mile: viewMile, chart: viewChart, route: viewRoute, bench: viewBench };
+    const views = { dash: viewDash, edit: viewEdit, future: viewFuture, moves: viewMoves, mile: viewMile, chart: viewChart, route: viewRoute, bench: viewBench };
     main.appendChild((views[state.tab] || viewDash)(A));
   }
 
@@ -1479,6 +1698,9 @@ APP_JS = r''''use strict';
     wrap.appendChild(h('div', { class: 'grid g2' },
       card('気付き・次の一手', h('div', { class: 'insights' }, ins.map(i => h('div', { class: 'ins ' + i.lv }, h('span', { class: 'dot' }), h('div', null, h('div', { class: 't', text: i.t }), h('div', { class: 'd', text: i.d })))))),
       card('マイルストーン概況', msSummary(A))));
+    const mvs = evalMoves(A).filter(x => x.tier >= 2).sort((a, b) => b.tier - a.tier || b.year - a.year);
+    wrap.appendChild(card('異動ハイライト', mvs.length ? h('div', { class: 'mv-list' }, mvs.slice(0, 3).map(x => moveCard(x, A))) :
+      h('div', { class: 'muted', text: A.pastRows.length ? '特筆・好異動に当たる異動はまだない。各異動の評価は「異動評価」タブ。' : '職歴を入力すると異動ごとに評価します。' })));
     wrap.appendChild(card('キャリアチャート（概観）', chartSvg(A, true), chartLegend()));
     return wrap;
   }
@@ -1540,6 +1762,7 @@ APP_JS = r''''use strict';
         h('label', { class: 'fld' }, '配属年（1年目）', h('select', { onchange: onMeta('haizoku', v => Number(v)) }, opt('', '選択', String(m.haizoku || '')), yearOpts)),
         h('label', { class: 'fld' }, '系統', sel(Object.entries(SYSTEMS).map(([k, v]) => [k, v.label]), m.system, onMeta('system'))),
         h('label', { class: 'fld' }, '比較基準', sel([['sendai', '仙台局'], ['zenkoku', '全国']], m.bureau, onMeta('bureau'))),
+        h('label', { class: 'fld' }, '配属時の年齢', h('input', { type: 'number', min: 15, max: 60, value: m.age0 || '', placeholder: m.track === 'ippan' ? '19' : '23', onchange: onMeta('age0', v => v ? Number(v) : '') })),
         h('label', { class: 'fld w2' }, '目標ポスト（任意）', h('input', { value: m.goal || '', placeholder: '例：局 資料調査課', onchange: onMeta('goal') })),
         h('label', { class: 'fld w2' }, 'メモ（任意）', h('input', { value: m.note || '', onchange: onMeta('note') }))),
       h('div', { class: 'hint', style: { marginTop: '8px' }, text: '配属年は「税務署に初めて配属された年度」＝1年目です（普通科N期＝' + '1941+N年、専科N期＝1970+N年で自動入力）。' }));
@@ -1549,11 +1772,12 @@ APP_JS = r''''use strict';
     const recs = cur.records;
     recs.sort((a, b) => (a.year || 0) - (b.year || 0));
     const tb = h('tbody');
-    recs.forEach((r, i) => tb.appendChild(editRow(r, i, A)));
+    const mvMap = new Map(evalMoves(A).map(x => [x.year, x]));
+    recs.forEach((r, i) => tb.appendChild(editRow(r, i, A, mvMap.get(r.year))));
     const t = h('table', { class: 'tbl' },
       h('thead', null, h('tr', null,
         h('th', { text: '年度' }), h('th', { text: '年次' }), h('th', { text: '機関' }), h('th', { text: '所属（署名等）' }),
-        h('th', { text: '部門分類' }), h('th', { text: '部門（原文）' }), h('th', { text: '役職' }), h('th', { text: 'メモ' }), h('th', { text: '' }))),
+        h('th', { text: '部門分類' }), h('th', { text: '部門（原文）' }), h('th', { text: '役職' }), h('th', { text: '評価' }), h('th', { text: 'メモ' }), h('th', { text: '' }))),
       tb);
     const tools = h('div', { class: 'row no-print', style: { marginBottom: '10px' } },
       h('button', { class: 'btn primary', type: 'button', text: '配属から一括作成', title: '配属年〜今年度までの空き年度に行を作ります', onclick: bulkCreate }),
@@ -1568,8 +1792,29 @@ APP_JS = r''''use strict';
     return wrap;
   }
   function sel(pairs, value, onchange) { return h('select', { onchange }, pairs.map(([v, l]) => opt(v, l, value))); }
-  function editRow(r, i, A) {
-    const upd = (k, conv) => (e) => { r[k] = conv ? conv(e.target.value) : e.target.value; markDirty(); if (k === 'year' || k === 'role' || k === 'org' || k === 'dept') render(); };
+  // 部門（原文）から部門分類を推定（入力時のみ）
+  function guessDept(org, t) {
+    t = (t || '').trim(); if (!t) return null;
+    if (['kyoku', 'takyoku'].includes(org)) {
+      const rules = [[/監察|監督評価/, 'k_kansatsu'], [/人[12一二]|総人|人事/, 'k_jinji'], [/料/, 'k_shiryo'], [/査察|調察|察[0-9０-９一-九]/, 'k_satsu'],
+        [/資産課税|課資|資評|資産評価/, 'k_shisan'], [/審理|訟|課審/, 'k_shinri'], [/特整|徴/, 'k_choshu'], [/セ|センター/, 'center'],
+        [/総総|総企|企画|会計|総務/, 'k_kanri'], [/調査部|調[一二三1-3]|調国|調管/, 'k_chosa'], [/課[個法]|課総|課一|課二/, 'k_kazei']];
+      for (const [re, v] of rules) if (re.test(t)) return v;
+      return null;
+    }
+    if (org === 'sho') {
+      const rules = [[/総特|総合特/, 'tokkan'], [/産特|個特|法特|開特|源特|徴特|特官|特[0-9０-９]?$/, 'tokkan2'], [/^総|総務/, 'somu'], [/審|評価|国際/, 'shinri'],
+        [/産|資産|譲/, 'shisan'], [/個/, 'kojin'], [/法/, 'hojin'], [/徴|管運|管理/, 'choshu']];
+      for (const [re, v] of rules) if (re.test(t)) return v;
+    }
+    return null;
+  }
+  function editRow(r, i, A, mv) {
+    const upd = (k, conv) => (e) => {
+      r[k] = conv ? conv(e.target.value) : e.target.value;
+      if (k === 'deptText') { const g = guessDept(r.org, r.deptText); if (g && g !== r.dept) { r.dept = g; toast('部門分類を「' + DEPT[g].label + '」にしました', 'ok'); render(); } }
+      markDirty(); if (k === 'year' || k === 'role' || k === 'org' || k === 'dept') render();
+    };
     const n = A.base && r.year ? r.year - A.base + 1 : null;
     const yOpts = [];
     const from = (A.base || currentFY()) - 2, to = currentFY() + 2;
@@ -1582,6 +1827,7 @@ APP_JS = r''''use strict';
       h('td', null, sel(DEPTS.map(d => [d.v, d.label]), r.dept, upd('dept'))),
       h('td', null, h('input', { value: r.deptText || '', placeholder: '例：産2', onchange: upd('deptText'), style: { minWidth: '70px' } })),
       h('td', null, sel(ROLES.map(x => [x.v, x.label]), r.role, upd('role'))),
+      h('td', null, mv && mv.tier >= 2 ? mvBadge(mv, true) : h('span', { class: 'muted', text: mv ? (mv.tier === 1 ? '着実' : '—') : '' })),
       h('td', null, h('input', { value: r.memo || '', onchange: upd('memo'), style: { minWidth: '120px' } })),
       h('td', null, h('button', { class: 'btn small icon danger', type: 'button', title: 'この行を削除', text: '✕', onclick: () => { state.cur.records.splice(state.cur.records.indexOf(r), 1); markDirty(); render(); } })));
   }
@@ -1607,6 +1853,192 @@ APP_JS = r''''use strict';
     const y = last ? last.year + 1 : (state.cur.meta.haizoku || currentFY());
     state.cur.records.push(blankRec(y, last));
     markDirty(); render();
+  }
+
+
+  /* =====================================================================
+   * 異動評価 画面
+   * ===================================================================== */
+  function mvBadge(mv, withTitle) {
+    return h('span', { class: 'mvb ' + mv.T.cls, title: withTitle ? (mv.praise + ' ' + mv.reasons.join(' ／ ')).trim() : null },
+      h('span', { class: 'mvs', text: mv.T.star }), mv.T.label);
+  }
+  function moveCard(mv, A) {
+    const r = mv.row;
+    const big = mv.tier >= 2;
+    return h('div', { class: 'mv ' + mv.T.cls + (big ? ' hi' : '') },
+      h('div', { class: 'mv-when' }, h('b', { text: wareki(mv.year) }), h('span', { text: mv.n + '年目' })),
+      h('div', { class: 'mv-body' },
+        h('div', { class: 'mv-head' },
+          h('span', { class: 'mv-title', text: (mv.first ? '初任　' : '') + mv.title }),
+          mv.tier >= 1 ? mvBadge(mv) : null),
+        mv.heads.length ? h('div', { class: 'mv-tags' }, mv.heads.map(t => h('span', { class: 'chip', text: t }))) : null,
+        mv.praise ? h('div', { class: 'mv-praise', text: mv.praise }) : null,
+        mv.reasons.length ? h('ul', { class: 'mv-why' }, mv.reasons.map(t => h('li', { text: t }))) : null,
+        !big ? h('div', { class: 'mv-plain', text: mv.first ? '採用後の初任地' : (mv.tier === 1 ? '定期異動（順当）' : '定期異動') }) : null));
+  }
+  function viewMoves(A) {
+    const wrap = h('div', { class: 'grid' });
+    const mvs = evalMoves(A);
+    wrap.appendChild(h('div', { class: 'sec-title' }, '異動評価', h('small', { text: '同期・同系統の一般的な異動と比べて、目立つ異動だけを評価します' })));
+    if (!A.base || !mvs.length) { wrap.appendChild(card(null, h('div', { class: 'empty' }, h('div', { class: 'big', text: '職歴が未入力です' }), h('div', { text: '「職歴入力」で配属からの異動を入れると、1件ずつ評価します。' })))); return wrap; }
+    const cnt = [0, 0, 0, 0]; mvs.forEach(m => cnt[m.tier]++);
+    const best = mvs.filter(m => m.tier >= 2).sort((a, b) => b.tier - a.tier || a.year - b.year);
+    const summary = h('div', { class: 'kpis' },
+      kpi('特筆（★★★）', cnt[3] + '件', '同期でも一握りの異動', cnt[3] > 0),
+      kpi('好異動（★★）', cnt[2] + '件', '評価されている配置'),
+      kpi('着実（★）', cnt[1] + '件', '標準どおりの節目'),
+      kpi('通常', cnt[0] + '件', '定期異動・所属継続'));
+    let headline;
+    if (cnt[3] >= 2) headline = '特筆すべき異動が' + cnt[3] + '件。明らかに選抜ルートに乗っている。';
+    else if (cnt[3] === 1) headline = '特筆すべき異動が1件ある。ここが経歴の強みだ。';
+    else if (cnt[2] >= 1) headline = '評価されている配置が' + cnt[2] + '件。堅実に前へ出ている。';
+    else headline = '現時点で目立つ異動はない。標準的な歩みで、次の配置が分かれ目になる。';
+    wrap.appendChild(h('div', { class: 'grid g-dash' },
+      card('総評', h('div', { class: 'mv-headline', text: headline }), h('div', { style: { height: '10px' } }), summary),
+      card('ハイライト', best.length ? h('div', { class: 'insights' }, best.slice(0, 4).map(m => h('div', { class: 'ins ' + (m.tier >= 3 ? 'gold' : 'good') }, h('span', { class: 'dot' }),
+        h('div', null, h('div', { class: 't', text: wareki(m.year) + '（' + m.n + '年目）' + m.title }), h('div', { class: 'd', text: m.praise }))))) :
+        h('div', { class: 'muted', text: 'まだ特筆・好異動に当たる異動はない。' }))));
+    wrap.appendChild(card('異動の履歴（新しい順）', h('div', { class: 'mv-list' }, mvs.slice().reverse().map(m => moveCard(m, A)))));
+    wrap.appendChild(card('評価の考え方', h('div', { class: 'muted', text: '★★★特筆＝同期の上位数%程度しか経験しない異動（最速の昇任、若手での国税庁・人事課・出向、最速クラスの局入り等）。★★好異動＝上位25%程度の昇任や、若手での料調・査察・主管課・審判所・税大教育官・特官付など評価されている配置。★着実＝標準どおりの節目。それ以外は通常の定期異動として淡々と扱う。昇任の基準は人事DBの到達年数、配置先の基準は実例からの推定（専科は3年前倒しで判定）。基準の一覧は「基準データ」タブ。' })));
+    return wrap;
+  }
+  function destRuleTable() {
+    const t = h('table', { class: 'tbl' }, h('thead', null, h('tr', null, h('th', { text: '配置先' }), h('th', { text: '★★★特筆' }), h('th', { text: '★★好異動' }), h('th', { text: 'それ以降' }), h('th', { text: '人事DBの実例' }), h('th', { text: '理由' }))));
+    const tb = h('tbody');
+    const yr = (v) => v >= 99 ? '年次問わず' : (v ? v + '年目まで' : '—');
+    for (const R of Object.values(DEST_RULES)) {
+      tb.appendChild(h('tr', null, h('td', { style: { fontWeight: 800 }, text: R.name }),
+        h('td', { text: R.e ? yr(R.e) : '—' }), h('td', { text: R.g && (!R.e || R.g > R.e) ? (R.e ? (R.e + 1) + '〜' : '') + yr(R.g) : '—' }),
+        h('td', { text: TIERS[R.base].label }),
+        h('td', { text: R.stats ? ((R.stats.n ? R.stats.n + '例・' + R.stats.min + '〜' + R.stats.max + '年目（中央' + R.stats.med + '）。' : '') + (R.stats.desc || '') + (R.stats.note ? '／' + R.stats.note : '')) : '未実測（推定）' }),
+        h('td', { class: 'muted', text: R.why || '' })));
+    }
+    t.appendChild(tb);
+    return h('div', { class: 'tbl-wrap' }, t);
+  }
+
+
+  /* =====================================================================
+   * 将来予測：役職ごとの到達年度・年齢を、本人のペースで投影する
+   * ===================================================================== */
+  // 系統別の典型ポスト（仙台局の実例から）
+  const STAGE_POSTS = {
+    shisan: ['署 資産部門 事務官', '署 資産 調査官／局 資産課税課・料調の実査官', '署 資産 上席／局 料調・資産課税課 主任', '署 総括上席／局 料調・資産課税課 係長', '署 資産 統括／局 料調 主査・総括', '署 産特 特官／局 資産課税課・料調 課長補佐', '副署長', '署長／局 資産課税課長・料調課長'],
+    kojin: ['署 個人部門 事務官', '署 個人 調査官／局 個人課税課・料調 実査官', '署 個人 上席／局 主任', '署 総括上席／局 係長', '署 個人 統括／局 主査', '署 個特 特官／局 課長補佐', '副署長', '署長／局 個人課税課長'],
+    hojin: ['署 法人部門 事務官', '署 法人 調査官／局 調査部 調査官', '署 法人 上席／局 調査部 主任', '署 総括上席／局 係長', '署 法人 統括／局 主査', '署 法特 特官／局 課長補佐・統括', '副署長', '署長／局 調査部の課長'],
+    choshu: ['署 徴収・管理運営 事務官', '署 徴収官／局 徴収部 実査官', '署 上席徴収官／局 主任', '署 総括上席／局 係長', '署 徴収 統括／局 主査', '署 徴特 特官／局 課長補佐', '副署長', '署長／局 徴収部の課長'],
+  };
+  function paceIndex(score) { // 順調度→ペース位置（0=最速,1=速い,2=標準,3=遅め）
+    if (score === null || score === undefined) return 2;
+    const pts = [[100, 0], [80, 1], [60, 2], [40, 3], [10, 3.8]];
+    if (score >= 100) return 0;
+    for (let i = 0; i < pts.length - 1; i++) { const [s0, i0] = pts[i], [s1, i1] = pts[i + 1]; if (score >= s1) return i0 + (i1 - i0) * (s0 - score) / (s0 - s1); }
+    return 3.8;
+  }
+  function bandAt(b, idx) { // 年次バンドを小数インデックスで補間（3超は遅め線から延長）
+    if (idx <= 0) return b[0];
+    if (idx >= 3) return b[3] + (idx - 3) * 4;
+    const i = Math.floor(idx), f = idx - i; return b[i] + (b[i + 1] - b[i]) * f;
+  }
+  function projectFuture(A) {
+    const m = A.meta, age0 = Number(m.age0) || (A.tk === 'ippan' ? 19 : 23);
+    const retireAge = 65, retireN = A.base ? retireAge - age0 + 1 : null;
+    const pi = paceIndex(A.score);
+    const rows = [];
+    let prevN = 0;
+    for (let st = 1; st <= 7; st++) {
+      const b = A.B[st];
+      const got = A.firstAt[st];
+      let mine;
+      if (got) mine = got;
+      else {
+        mine = Math.round(bandAt(b, pi));
+        if (A.c) mine = Math.max(mine, A.c + 1);
+      }
+      mine = Math.max(mine, prevN + 1);
+      prevN = mine;
+      const sc = PACES.map(p => b[p.idx]);
+      rows.push({ st, got: !!got, mine, sc, inTime: retireN ? mine <= retireN : true });
+    }
+    const toYear = (n) => A.base ? A.base + n - 1 : null;
+    const toAge = (n) => age0 + n - 1;
+    const lastReach = [...rows].reverse().find(r => r.inTime);
+    return { rows, pi, age0, retireN, toYear, toAge, lastReach };
+  }
+  function viewFuture(A) {
+    const wrap = h('div', { class: 'grid' });
+    wrap.appendChild(h('div', { class: 'sec-title' }, '将来予測', h('small', { text: '役職ごとに、いつ・何歳で到達するかをペース別に投影（人事DBの到達年数をもとに推計）' })));
+    if (!A.base) { wrap.appendChild(card(null, h('div', { class: 'empty' }, h('div', { class: 'big', text: '配属年を入力してください' })))); return wrap; }
+    const F = projectFuture(A);
+    const sys = A.meta.system || 'shisan';
+    const posts = STAGE_POSTS[sys] || STAGE_POSTS.shisan;
+    const paceName = F.pi <= 0.5 ? '最速' : F.pi <= 1.5 ? '速い' : F.pi <= 2.5 ? '標準' : '遅め';
+    // 要約
+    const nextRow = F.rows.find(r => !r.got);
+    const top = F.lastReach;
+    wrap.appendChild(h('div', { class: 'grid g-dash' },
+      card('あなたのペースでの到達見込み', h('div', { class: 'kpis' },
+        kpi('現在', STAGES[A.curStage].label, (A.c ? A.c + '年目・' : '') + F.toAge(A.c || 1) + '歳', true),
+        kpi('次の役職', nextRow ? STAGES[nextRow.st].short : '—', nextRow ? warekiLong(F.toYear(nextRow.mine)) + '・' + F.toAge(nextRow.mine) + '歳' : ''),
+        kpi('統括・主査', F.rows[3].got ? '到達済み' : warekiLong(F.toYear(F.rows[3].mine)), F.rows[3].got ? '' : F.rows[3].mine + '年目・' + F.toAge(F.rows[3].mine) + '歳'),
+        kpi('定年までの最高到達', top ? STAGES[top.st].short : '—', top ? warekiLong(F.toYear(top.mine)) + '・' + F.toAge(top.mine) + '歳（定年' + F.toAge(F.retireN) + '歳＝' + warekiLong(F.toYear(F.retireN)) + '）' : '')),
+        h('div', { class: 'hint', style: { marginTop: '8px' }, text: '投影ペース：' + paceName + '（順調度' + (A.score ?? '—') + 'から算出）。到達済みの役職は実績、未到達は人事DBの到達年数をこのペースで補間。' })),
+      card('前提', h('ul', { class: 'notes' },
+        h('li', { text: '配属時' + F.age0 + '歳として年齢を計算（プロファイルで変更可）。定年は65歳。' }),
+        h('li', { text: '到達年数は' + (BENCH[A.meta.bureau] || BENCH.sendai).label + '・' + (A.tk === 'ippan' ? '普通科' : '専科') + 'の実績（最速＝上位5%、速い＝上位25%、標準＝中央値、遅め＝上位75%）。' }),
+        h('li', { text: '昇任は人事評価・定員・本人の事情に左右される。投影は「今のペースが続いた場合」の目安。' })))));
+    // 表
+    const t = h('table', { class: 'tbl' }, h('thead', null, h('tr', null,
+      h('th', { text: '役職' }), h('th', { text: '典型ポスト（' + (SYSTEMS[sys] || SYSTEMS.shisan).label + '系統）' }), h('th', { text: 'あなたのペース' }),
+      ...PACES.map(p => h('th', { text: p.label.replace(/（.*/, '') })))));
+    const tb = h('tbody');
+    const cell = (n) => n + '年目／' + wareki(F.toYear(n)) + '／' + F.toAge(n) + '歳';
+    for (const r of F.rows) {
+      tb.appendChild(h('tr', { class: r.got ? 'now' : '' },
+        h('td', { style: { fontWeight: 800 }, text: STAGES[r.st].label }),
+        h('td', { class: 'muted', text: posts[r.st] }),
+        h('td', null, r.got ? pill('達成 ' + cell(r.mine), 'st-q25') : h('b', { text: cell(r.mine) + (r.inTime ? '' : '（定年後）') })),
+        ...r.sc.map(n => h('td', { class: n > F.retireN ? 'muted' : '', text: cell(n) }))));
+    }
+    t.appendChild(tb);
+    wrap.appendChild(card('役職別の到達見込み（年次／年度／年齢）', h('div', { class: 'tbl-wrap' }, t)));
+    wrap.appendChild(card('キャリアの見取り図', futureChart(A, F)));
+    // 次の一手
+    const tips = [];
+    const ms1 = F.rows[0];
+    if (!ms1.got) tips.push(['調査官昇任', warekiLong(F.toYear(ms1.mine)) + '（' + ms1.mine + '年目）が見込み。普通科の昇任は8年目が中心で、7年目なら最速組。']);
+    tips.push(['局への登用', '仙台局では局（センター除く）にいる同期は各年次で3〜4割。普70の実例では5年目に局へ呼ばれた2名が16年目に統括・料調主査になっている。調査官昇任前後の局入りが次の分かれ目。']);
+    const r2 = F.rows[1];
+    if (!r2.got) tips.push(['上席級を一気に前倒しする道', '上席・局主任の最速は' + r2.sc[0] + '年目、速い層は' + r2.sc[1] + '年目と10年の開きがある。差を生むのは局での「主任」発令で、署にいると上席は19〜20年目まで来ない。局（料調・資産課税課）に入って主任になれば、上席級が10年前倒しになる。']);
+    if (sys === 'shisan') tips.push(['資産系統の典型', '9年目前後で局の資産課税課・資産評価官か総特 → 11年目前後で料調 → 16年目前後で料調主査・国税庁。']);
+    tips.push(['管理系ルート', '人事課は11年目前後（同期の約1割）、国税庁・財務省出向は9年目前後（約1割）で選ばれる。']);
+    const stU = F.rows[3];
+    if (!stU.got) tips.push(['統括を早めるには', '統括の速い層（上位25%）は' + stU.sc[1] + '年目。局での係長・主査経験を挟む人が早い。今のペースだと' + stU.mine + '年目（' + warekiLong(F.toYear(stU.mine)) + '）。']);
+    wrap.appendChild(card('これからの分かれ目', h('div', { class: 'insights' }, tips.map(([t1, d]) => h('div', { class: 'ins info' }, h('span', { class: 'dot' }), h('div', null, h('div', { class: 't', text: t1 }), h('div', { class: 'd', text: d })))))));
+    return wrap;
+  }
+  function futureChart(A, F) {
+    const W = 1000, H = 300, L = 120, R = 20, T = 20, Bm = 40;
+    const maxN = Math.max(F.retireN || 45, 10), X = (n) => L + (W - L - R) * (n - 1) / (maxN - 1), Y = (st) => T + (H - T - Bm) * (7 - st) / 7;
+    const g = s('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'chart' });
+    for (let st = 0; st <= 7; st++) {
+      g.appendChild(s('line', { x1: L, x2: W - R, y1: Y(st), y2: Y(st), stroke: 'rgba(255,255,255,.07)' }));
+      g.appendChild(s('text', { x: L - 8, y: Y(st) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#a9b4d6', text: STAGES[st].short }));
+    }
+    for (let n = 1; n <= maxN; n += 5) {
+      g.appendChild(s('text', { x: X(n), y: H - 18, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#a9b4d6', text: n + '年目' }));
+      g.appendChild(s('text', { x: X(n), y: H - 5, 'text-anchor': 'middle', 'font-size': 10, fill: '#7f8bb0', text: F.toAge(n) + '歳' }));
+    }
+    const step = (pts) => { let d = ''; pts.forEach(([n, st], i) => { d += (i ? ' H' + X(n) + ' V' + Y(st) : 'M' + X(n) + ' ' + Y(st)); }); return d; };
+    const line = (idx) => { const pts = [[1, 0]]; let last = 0; for (const r of F.rows) if (r.sc[idx] <= maxN) { pts.push([r.sc[idx], r.st]); last = r.st; } pts.push([maxN, last]); return pts; };
+    PACES.forEach((p, i) => g.appendChild(s('path', { d: step(line(i)), fill: 'none', stroke: p.color, 'stroke-width': 1.5, 'stroke-opacity': .45, 'stroke-dasharray': '4 4' })));
+    const mine = [[1, 0]]; let lastM = 0; for (const r of F.rows) if (r.mine <= maxN) { mine.push([r.mine, r.st]); lastM = r.st; } mine.push([maxN, lastM]);
+    g.appendChild(s('path', { d: step(mine), fill: 'none', stroke: '#ff6b9a', 'stroke-width': 3 }));
+    for (const r of F.rows) if (r.mine <= maxN) g.appendChild(s('circle', { cx: X(r.mine), cy: Y(r.st), r: 5, fill: r.got ? '#ff6b9a' : '#0d1430', stroke: '#ff6b9a', 'stroke-width': 2 }));
+    if (A.c) { g.appendChild(s('line', { x1: X(A.c), x2: X(A.c), y1: T, y2: H - Bm, stroke: '#f5c451', 'stroke-dasharray': '3 3' })); g.appendChild(s('text', { x: X(A.c) + 4, y: T + 10, 'font-size': 11, fill: '#f5c451', text: '現在' })); }
+    if (F.retireN) { g.appendChild(s('line', { x1: X(F.retireN), x2: X(F.retireN), y1: T, y2: H - Bm, stroke: 'rgba(255,255,255,.4)' })); g.appendChild(s('text', { x: X(F.retireN) - 4, y: T + 10, 'text-anchor': 'end', 'font-size': 11, fill: '#c3cbe6', text: '定年' })); }
+    return h('div', null, g, h('div', { class: 'legend' }, legendItem('#ff6b9a', 'あなたの投影（●未到達は予測）'), ...PACES.map(p => legendItem(p.color, p.label))));
   }
 
   /* =====================================================================
@@ -1791,6 +2223,20 @@ APP_JS = r''''use strict';
       tbls.push(card(BENCH[bk].label + '・' + (tk === 'ippan' ? '普通科' : '専科'), h('div', { class: 'tbl-wrap' }, t)));
     }
     wrap.appendChild(h('div', { class: 'grid g2' }, tbls));
+    { const t = h('table', { class: 'tbl' }, h('thead', null, h('tr', null, h('th', { text: '異動のパターン' }), h('th', { text: '人数' }), h('th', { text: 'その後' }), h('th', { text: '読み方' }))));
+      const tb = h('tbody'); for (const r of TRACKING) tb.appendChild(h('tr', null, r.map((x, i) => h('td', { class: i === 3 ? 'muted' : '', style: i === 0 ? { fontWeight: 800 } : null, text: x }))));
+      t.appendChild(tb);
+      wrap.appendChild(card('実際の異動の追跡（普70・仙台局32名：5年目→9年目→16年目）', h('div', { class: 'hint', style: { marginBottom: '8px' }, text: '同じ人の配置を3時点で突き合わせた結果。どの異動がその後の出世につながったか。' }), h('div', { class: 'tbl-wrap' }, t))); }
+    wrap.appendChild(card('同期の配置分布（人事DB実測・仙台局）', h('div', { class: 'hint', style: { marginBottom: '8px' }, text: '同じ期の仙台局職員がR8時点でどこにいるか。何が「珍しい配置」かの物差し。' }),
+      h('div', { class: 'grid g3' }, COHORT_SNAPSHOTS.map(c => {
+        if (!c.total) return h('div', null, h('div', { style: { fontWeight: 800, margin: '4px 0 6px' }, text: c.label }), h('div', { class: 'muted', text: c.note }));
+        const t = h('table', { class: 'tbl' }, h('thead', null, h('tr', null, h('th', { text: '配置' }), h('th', { text: '人数' }), h('th', { text: '割合' }))));
+        const tb = h('tbody');
+        for (const [k, v] of c.rows) tb.appendChild(h('tr', null, h('td', { text: k }), h('td', { text: v + '名' }), h('td', { text: Math.round(v / c.total * 100) + '%' })));
+        t.appendChild(tb);
+        return h('div', null, h('div', { style: { fontWeight: 800, margin: '4px 0 6px' }, text: c.label + '（' + c.total + '名）' }), h('div', { class: 'tbl-wrap' }, t));
+      }))));
+    wrap.appendChild(card('異動評価の基準（配置先）', h('div', { class: 'hint', style: { marginBottom: '8px' }, text: '年次は普通科基準。専科は3年前倒しで判定。昇任の評価は上の到達年数表（最速＝特筆、中央値より早い上位25%＝好異動）。' }), destRuleTable()));
     wrap.appendChild(card('出典と前提', h('ul', { class: 'notes' },
       h('li', { text: '速い・中央値・遅め：人事DB「主要ポスト初到達年数の分布（四分位）」の経過年数に1を足して年次に換算。' }),
       h('li', { text: '最速：同DB「役職水準と到達期別」の令和8年在任者の上位5%の期別から年次を算出。' }),
@@ -1888,7 +2334,7 @@ APP_JS = r''''use strict';
     add1(2023, 'sho', '□□署', 'shisan', '産2', 'jimukan');
     add1(2024, 'kyoku', '仙台国税局', 'k_shiryo', '課一料', 'chokan');
     add1(2025, 'kyoku', '仙台国税局', 'k_shiryo', '課一料', 'chokan');
-    add1(2026, 'kyoku', '仙台国税局', 'k_kanri', '総人2', 'shunin');
+    add1(2026, 'kyoku', '仙台国税局', 'k_jinji', '総人2', 'shunin');
     state.cur = { id: null, meta: { name: 'サンプル（架空）', track: 'ippan', ki: 76, haizoku: 2017, system: 'shisan', bureau: 'sendai', goal: '局 資料調査課', note: '架空のデータです' }, records: recs };
     state.tab = 'dash';
     markDirty(); render();
@@ -1911,7 +2357,7 @@ APP_JS = r''''use strict';
     document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveNow(); } });
   }
   // テスト用公開
-  window.__CC = { analyze, buildRoute, scoreAt, gradeOf, BENCH, STAGES, currentFY };
+  window.__CC = { analyze, buildRoute, scoreAt, gradeOf, BENCH, STAGES, currentFY, evalMoves, guessDept };
   boot();
 })();
 '''
